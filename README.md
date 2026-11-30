@@ -138,6 +138,10 @@ docker compose up --build
 - `postgres`: `postgres:16-alpine` with persistent volume `stacklabs_pgdata` and healthcheck.
 - `app`: Multi-stage Docker build (Node 22 Vite build + JDK 21 Maven package + non-root `eclipse-temurin:21-jre-alpine` runtime).
 
+### Cloud Deployment (Render + Neon PostgreSQL)
+
+[render.yaml](render.yaml) provisions the single free Docker web service (`stacklab-project-hub`) with health check `/api/health` and generated `JWT_SECRET`, configured to connect Spring Boot and Flyway directly to a dedicated external Neon PostgreSQL database over TLS (`SPRING_DATASOURCE_URL=jdbc:postgresql://<neon-host>:5432/<db>?sslmode=require`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), alongside `APP_BOOTSTRAP_ADMIN_EMAIL` and `APP_BOOTSTRAP_ADMIN_PASSWORD` stored in Render environment settings.
+
 ---
 
 ## First-Admin Bootstrap & Optional Demo Seeding
