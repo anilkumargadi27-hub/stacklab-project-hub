@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Stacklab Project Hub API",
+    "description": "Postman collection covering auth, RBAC, projects, tasks, optimistic concurrency (409), notifications, activity history, and database analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "taskId", "value": "1" },
+    { "key": "taskVersion", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Employee",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo Employee\",\n  \"email\": \"demo.employee@example.test\",\n  \"password\": \"replace-with-password\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo.employee@example.test\",\n  \"password\": \"replace-with-password\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current User Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (Admin)",
+      "item": [
+        {
+          "name": "Create Manager/User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Project Manager\",\n  \"email\": \"manager@example.test\",\n  \"password\": \"replace-with-password\",\n  \"role\": \"MANAGER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users?page=0&size=20"
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/users/2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Q4 Release Readiness\",\n  \"description\": \"Core backend security and workflow verification\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects?page=0&size=20"
+          }
+        },
+        {
+          "name": "Archive Project",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/projects/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"archived\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks & Concurrency",
+      "item": [
+        {
+          "name": "Create & Assign Task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Finalize API Smoke Checklist\",\n  \"description\": \"Verify notifications and optimistic locking\",\n  \"projectId\": 1,\n  \"assigneeId\": 2,\n  \"deadline\": \"2026-11-29T17:00:00Z\",\n  \"priority\": \"High\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Overdue High Priority Tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tasks?overdue=true&priority=High&sortBy=deadline&sortDir=asc"
+          }
+        },
+        {
+          "name": "Get Task (Check Version)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Update Task with Version",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{taskVersion}},\n  \"status\": \"Completed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Task with Version",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}?version={{taskVersion}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications, Activity & Analytics",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/notifications/1/read"
+          }
+        },
+        {
+          "name": "List Activity Logs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/activity?page=0&size=25"
+          }
+        },
+        {
+          "name": "Analytics Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analytics/overview"
+          }
+        },
+        {
+          "name": "Analytics Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analytics/summary"
+          }
+        },
+        {
+          "name": "Analytics Employees",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analytics/employees"
+          }
+        }
+      ]
+    }
+  ]
+}

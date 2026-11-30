@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: stacklabs_test
+          POSTGRES_USER: stacklabs_test
+          POSTGRES_PASSWORD: ci_ephemeral_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U stacklabs_test -d stacklabs_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build React frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Set up Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Run unit and PostgreSQL integration tests
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/stacklabs_test
+          TEST_DB_USERNAME: stacklabs_test
+          TEST_DB_PASSWORD: ci_ephemeral_test_password
+        run: ./mvnw -B verify
