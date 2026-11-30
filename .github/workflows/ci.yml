@@ -53,4 +53,6 @@ jobs:
           TEST_DB_URL: jdbc:postgresql://localhost:5432/stacklabs_test
           TEST_DB_USERNAME: stacklabs_test
           TEST_DB_PASSWORD: ci_ephemeral_test_password
-        run: ./mvnw -B verify
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
